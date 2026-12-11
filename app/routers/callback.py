@@ -26,17 +26,12 @@ router = APIRouter(
 
 # The default path for receiving invoice event (the callback)
 
-@router.post("/invoices/{invoice_id}")
+@router.post("/invoices/{invoice_id}", response_model=InvoiceEventReceived)
 def receive_invoice_event(invoice_id: str, event: InvoiceEvent):
     print({"id": invoice_id, "description": event.description, "paid": event.paid})
+    return {"ok": True}
 
-# The API with a path operation that could trigger a request to an external API
-
-@router.post("{$callback_url}/invoices/{$request.body.id}", response_model=InvoiceEventReceived)
-def invoice_notification(body: InvoiceEvent):
-    pass
-
-@router.post("/invoices/", callbacks=router.routes)
+@router.post("/invoices/")
 def create_invoice(
     invoice: Invoice, 
     background_tasks: BackgroundTasks, 
@@ -58,7 +53,11 @@ def create_invoice(
     # Send the invoice, collect the money
     
     if callback_url:
-        background_tasks.add_task(send_invoice_callback, str(callback_url), invoice.id)
+        background_tasks.add_task(
+            send_invoice_callback, 
+            str(callback_url), 
+            invoice.id
+    )
         
     return {"msg": "Invoice received"}
 

@@ -38,7 +38,7 @@ router = APIRouter(
 # Security
 
 oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl="token",
+    tokenUrl="/security/token",
     scopes={
         "me": "Read information about the current user.",
         "items": "Read items."
@@ -63,14 +63,16 @@ fake_users_db = {
         "username": "john",
         "full_name": "John Doe",
         "email": "johndoe@example.com",
-        "hashed_password": "fake-hashed-secret",
+        # fake-hashed-secret
+        "hashed_password": '$argon2id$v=19$m=65536,t=3,p=4$5Ia1mSD4+hoAt8muT/c61g$RzrwaertkK1N9rkMZPHmMkVwJnpEv2ls4sgsJ0KSSrU',
         "disabled": False,
     },
     "alice": {
         "username": "alice",
         "full_name": "Alice Wonder",
         "email": "alice@example.com",
-        "hashed_password": "fake-hashed-secret2",
+        # fake-hashed-secret2
+        "hashed_password": '$argon2id$v=19$m=65536,t=3,p=4$CnJQNw1W1pnBK4VGvEtSZg$+2YhEU0HT6nGciXXq6r07stiyI5+g3yMdROQ+d8m5w4',
         "disabled": True,
     },
 }
@@ -122,8 +124,13 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     
     return encoded_jwt
 
+# Dependency that extracts and validates the bearer token and checks OAuth2 scopes
 async def get_current_user(
+    
+    # Scopes required by the endpoint using Security(get_current_user, scopes=[...])
     security_scopes: SecurityScopes, 
+    
+    # Extracts the Bearer token from the Authorization header
     token: Annotated[str, Depends(oauth2_scheme)]
 ):
     if security_scopes.scopes:

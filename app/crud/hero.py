@@ -14,6 +14,15 @@ class HeroPublic(HeroBase):
 class HeroCreate(HeroBase):
     secret_name: str
 
+# `HeroUpdate` overwrites `name` and `age` to make them optional (`| None = None`)
+# for partial updates (`PATCH`).
+#
+# In `HeroBase`, `name: str` is required (non-nullable), and `age` has
+# `index=True` inherited from `HeroBase`. For an update schema (`HeroUpdate`),
+# clients shouldn't have to send every field—they should be able to update only
+# `secret_name`, only `age`, or only `name` without getting a 422 validation
+# error for omitting required fields.
+
 class HeroUpdate(HeroBase):
     name: str | None = None
     age: int | None = None

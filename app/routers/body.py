@@ -47,17 +47,31 @@ items = {
 #       "importance": 5
 #   }
 
-# Replacing `item`
-
+# Registers a PUT endpoint at /items/{item_id} to replace an existing item
 @router.put("/items/{item_id}")
 async def replace_item_with_body(
-    item_id: int, 
-    item: Item, 
-    user: User, 
-    importance: Annotated[int, Body()] # You can instruct FastAPI to treat it as another body key
+    
+    # Path parameter parsed and validated as an integer
+    item_id: int,
+    
+    # Pydantic model expected under the "item" key in the JSON body
+    item: Item,
+    
+    # Pydantic model expected under the "user" key in the JSON body
+    user: User,
+    
+    # Treats `importance` as a required top-level JSON body field instead of a query param
+    importance: Annotated[
+        int, Body()
+    ],
 ):
+    # Converts the `Item` model into a JSON-compatible dict (e.g., serializing types like dates/UUIDs)
     update_item_encoded = jsonable_encoder(item)
+    
+    # Saves or replaces the encoded item under `item_id` in the `items` store
     items[item_id] = update_item_encoded
+    
+    # Returns the serialized `item` data (ignoring `user` and `importance` in the response)
     return update_item_encoded
 
 # Partial update `item`

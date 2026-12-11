@@ -25,11 +25,20 @@ items = [
     Item(name="Mee Box",    description="A box that summons a Mee."),
 ]
 
+# Test with curl:
+# curl -N -X GET 'http://localhost:8000/json-lines/items/stream'
+
+# Note: -N (--no-buffer): Disables output buffering in curl so you see each JSON 
+# line immediately as the server yields it
+
 @router.get("/items/stream")
 async def stream_items() -> AsyncIterable[Item]:
     for item in items:
         yield item
-        
+
+# Test with curl:
+# curl -N -X GET 'http://localhost:8000/json-lines/items/stream-no-async'
+
 @router.get("/items/stream-no-async")
 def stream_items_in_sync() -> Iterable[Item]:
     for item in items:

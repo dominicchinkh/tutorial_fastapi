@@ -72,7 +72,7 @@ binary_image = base64.b64decode(image_base64)
 def read_image() -> BytesIO:
     return BytesIO(binary_image)
 
-# dDeclare the path operation function with regular `def`` instead of `async def`
+# Declare the path operation function with regular `def`` instead of `async def`
 # FastAPI will run it on a threadpool worker, to avoid blocking the main loop.
 
 @router.get("/image", response_class=PNGStreamingResponse)

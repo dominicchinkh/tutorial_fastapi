@@ -38,6 +38,10 @@ def get_session():
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
+# SQLModel.metadata.create_all(engine) knows which tables to create by inspecting 
+# SQLModel.metadata—a shared SQLAlchemy MetaData registry that automatically collects 
+# every SQLModel class defined with table=True
+
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)
 
@@ -60,6 +64,9 @@ def create_hero(hero: HeroCreate, session: SessionDep):
 def read_heroes(
     session: SessionDep,
     offset: int = 0,
+    
+    # Declare an optional integer query parameter named limit that defaults to 100 and 
+    # cannot exceed 100
     limit: Annotated[int, Query(le=100)] = 100,
 ):
     heroes = session.exec(select(Hero).offset(offset).limit(limit)).all()

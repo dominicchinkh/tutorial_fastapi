@@ -26,6 +26,10 @@ class ModelName(str, Enum):
     resnet  = "resnet"
     lenet   = "lenet"
 
+# If model_name does not match any member of ModelName ("alexnet", "resnet", or 
+# "lenet"), FastAPI rejects the request before get_enumeration_model ever runs 
+# and returns a 422 Unprocessable Entity JSON error response
+
 @router.get("/{model_name}")
 async def get_enumeration_model(model_name: ModelName):
     if model_name is ModelName.alexnet:

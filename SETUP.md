@@ -37,7 +37,7 @@ source .venv/bin/activate
 With the environment activated, install the libraries using pip:
 
 ```bash
-pip install -r requirements.txt
+pip install -r pip-requirement.txt
 ```
 
 ## 🏃‍♂️ Run the Application
